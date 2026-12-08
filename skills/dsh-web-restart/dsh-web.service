@@ -1,0 +1,19 @@
+[Unit]
+Description=DeepSeek Harness web (dsh web)
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/s
+ExecStart=/home/s/.hermes/node/bin/node /home/s/.hermes/node/bin/dsh web
+Restart=on-failure
+RestartSec=3
+Environment=HOME=/home/s
+# 迁移前必须先把启动终端里的模型相关环境变量落到这个文件（chmod 600），
+# 否则 unit 启动的实例拿不到 ANTHROPIC_API_KEY / ANTHROPIC_BASE_URL 等，模型路由会整片失效。
+# 见 ~/.dsh/skills/dsh-web-restart/SKILL.md §3.2 第 2 条。
+EnvironmentFile=-%h/.config/dsh-web.env
+
+[Install]
+WantedBy=default.target

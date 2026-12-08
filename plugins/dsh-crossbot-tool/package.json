@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-crossbot-tool",
+  "version": "1.0.0",
+  "description": "跨 bot 工具：给本机其它 IM bot 派活、读对方会话、核收消息是否送达",
+  "private": true,
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

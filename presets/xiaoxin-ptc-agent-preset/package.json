@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-xiaoxin-ptc-preset",
+  "version": "1.0.0",
+  "description": "Agent 预设：小芯的 PTC（工具预调用）变体，人设同小芯、工具链换成预调用版",
+  "private": true,
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

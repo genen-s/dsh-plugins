@@ -1,0 +1,43 @@
+// 左右两簇对照：发送/接收、请求方/响应方、旧方案/新方案。
+// 渲染：dot -Tpng -Gdpi=140 cluster.dot -o cluster.png
+// 要点：compound=true 才能用 ltail/lhead；{rank=same;} 把两侧首节点对齐。
+digraph G {
+  graph [rankdir=TB, fontname="AR PL UMing CN", bgcolor="white",
+         pad=0.20, nodesep=0.42, ranksep=0.34, newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="AR PL UMing CN",
+         fontsize=11.5, fillcolor="#EAF2FB", color="#4A78A8", penwidth=1.3,
+         margin="0.14,0.09"];
+  edge  [fontname="AR PL UMing CN", fontsize=9.5, color="#8a97a5", penwidth=1.25];
+
+  subgraph cluster_a {
+    label="左侧主体"; fontname="AR PL UMing CN"; fontsize=11.5;
+    color="#C9A227"; style="rounded"; margin=10;
+
+    a1 [label="第一步\n做了什么", fillcolor="#E3F4E3", color="#4B8B4B"];
+    a2 [label="第二步\n做了什么"];
+    a3 [label="第三步\n产出什么", fillcolor="#FFF6DA", color="#C9A227"];
+    a4 [label="跨簇触发\n（虚线，说明怎么通知右侧）", fillcolor="#FBE3E3", color="#B85C5C"];
+  }
+
+  subgraph cluster_b {
+    label="右侧主体"; fontname="AR PL UMing CN"; fontsize=11.5;
+    color="#4A78A8"; style="rounded"; margin=10;
+
+    b1 [label="收到通知\n处理前置条件"];
+    b2 [label="中间处理\n可以并列几个节点"];
+    b3 [label="最终动作"];
+    b4 [label="旁支\n单个时直通", fillcolor="#F2F2F2", color="#9A9A9A"];
+  }
+
+  a1 -> a2 -> a3;
+  a3 -> b1 [style=bold, color="#4B8B4B", ltail=cluster_a, lhead=cluster_b,
+           label="经网络 / 经接口"];
+  a2 -> a4 [style=dashed, color="#B85C5C"];
+
+  b1 -> b2 -> b3;
+  b1 -> b4 [style=dashed, color="#9A9A9A"];
+  b4 -> b2 [style=dashed, color="#9A9A9A", constraint=false];
+
+  // 两个簇的首节点同层，否则一高一低
+  {rank=same; a1; b1;}
+}

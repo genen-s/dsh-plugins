@@ -1,0 +1,33 @@
+// 竖排主链 + 旁支注记。改 label 即可用。
+// 渲染：dot -Tpng -Gdpi=140 flow.dot -o flow.png
+digraph G {
+  graph [rankdir=TB, fontname="AR PL UMing CN", bgcolor="white",
+         pad=0.22, nodesep=0.55, ranksep=0.46, newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="AR PL UMing CN",
+         fontsize=11.5, fillcolor="#EAF2FB", color="#4A78A8", penwidth=1.3,
+         margin="0.15,0.10"];
+  edge  [fontname="AR PL UMing CN", fontsize=9.5, color="#8a97a5", penwidth=1.25];
+
+  // 主链：起点用黄、关键步用绿、结论用蓝
+  a [label="① 起点\n输入或触发条件", fillcolor="#FFF6DA", color="#C9A227"];
+  b [label="② 中间步骤\n做了什么、依据是什么", fillcolor="#E3F4E3", color="#4B8B4B"];
+  c [label="③ 结果\n产出什么"];
+  d [label="④ 出口\n交给谁 / 到哪一步", fillcolor="#FFF6DA", color="#C9A227"];
+
+  // 旁支：反向路径用红虚线，注记用灰虚线框
+  rev [label="回退路径", fillcolor="#FBE3E3", color="#B85C5C"];
+  note [label="注记：这里说明\n图上不画的东西", fillcolor="#F2F2F2", color="#9A9A9A",
+        style="rounded,dashed,filled"];
+
+  // 逐行对齐：每个节点单独一行，比挤一行好控
+  {rank=same; a;}
+  {rank=same; b;}
+  {rank=same; c;}
+  {rank=same; d; note;}
+
+  a -> b;
+  b -> c [style=bold, color="#4B8B4B", label="关键一步"];
+  c -> d;
+  c -> rev [style=dashed, color="#B85C5C", label="失败时"];
+  note -> b [style=dotted, color="#9A9A9A"];
+}

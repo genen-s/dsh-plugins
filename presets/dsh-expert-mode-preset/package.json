@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-expert-mode-preset",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH agent preset: ported dsh-expert-mode (coordinator + 17 expert subagents) for DSH 0.2.0-rc.2",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

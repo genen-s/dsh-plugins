@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Day workbench",
+    "description": "Organizes one working day into tasks and executable points, tracks status, feasibility and mid-course changes live in a panel, and produces an end-of-day summary with next-day rollover.",
+    "detail": "docs/DETAIL.md"
+  }
+}

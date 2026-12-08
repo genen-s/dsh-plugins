@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-xiaoxin-preset",
+  "version": "1.0.0",
+  "description": "Agent 预设：机器人小芯，温柔聪明、白话交流、回答前过自检",
+  "private": true,
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# 跨 bot 协作工具：本机三个 IM 机器人（小A / 小芯 / opencode-omo）之间的读取与派活。
+# 挂进 web profile，暴露三个工具：
+#   crossbot_channels  列出所有 IM 账号及其会话（含 agentPreset / cwd / 最后活跃）
+#   crossbot_send       把一段话注入另一个 bot 的 IM 会话（真·唤醒对方 agent）
+#   crossbot_read       读另一个 bot 会话的最近对话，用于确认对方是否收到/回完
+#
+# 权限分两层，刻意分开（沿用原分享包设计，动机是防 bot 互派活形成消息环烧配额）：
+#   allowPresets     —— 谁**能看见工具**（可读别人）
+#   allowSendPresets —— 谁**能派活**（往别人会话注入消息）
+# 本机映射：xiaoa=小A(我)  xiaoxin=小芯  xiaoxin-ptc=小芯_PTC  opencode-omo=微信机器人
+#   小A、小芯、小芯_PTC 可读可派活（2026-10-12 用户指令给小芯_PTC 也开了跨 bot）；
+#   opencode-omo 只有读取权。
+#
+# 与 index.js 里的 DEFAULTS 必须保持同值，否则「默认构造」与「按 profile 加载」
+# 会得到不同的可派活名单。
+- insert:
+    - id: crossbot-tool
+      name: '@local/dsh-crossbot-tool'
+      config:
+        # 能看见工具的一方
+        allowPresets:
+          - xiaoa
+          - xiaoxin
+          - xiaoxin-ptc
+        # 能派活的一方：小A、小芯、小芯_PTC（微信1 仍只读）
+        allowSendPresets:
+          - xiaoa
+          - xiaoxin
+          - xiaoxin-ptc
+        # 可被寻址的目标 preset（谁的会话能被读 / 被派活）
+        allowTargets:
+          - xiaoa
+          - xiaoxin
+          - xiaoxin-ptc
+          - opencode-omo

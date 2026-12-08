@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "IM Channel Tabs",
+    "description": "A switch row under the composer that lists ordinary sessions and every IM channel in one order; click to jump between them."
+  }
+}

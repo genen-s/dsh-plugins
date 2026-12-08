@@ -1,0 +1,25 @@
+{
+  "label": "r56-fold",
+  "cwd": "/home/s/桌面/work_space/rnic_rtl_design/dsh_zte",
+  "layers": [
+    {
+      "name": "E1b（修复轮·基线）",
+      "cmd": "python3 02_研究记录/_team56/t1/edit_e1b.py --verify",
+      "expect_exit": 0,
+      "files": {
+        "06_外发/05_方案与对账/任务2_口径基线_v1.12_20261015.md": "<该层后 sha16>"
+      }
+    },
+    {
+      "name": "R2（收口微修复检）",
+      "cmd": "python3 02_研究记录/_team56/gate/diff_check_r2.py",
+      "expect_exit": 0,
+      "files": {
+        "06_外发/05_方案与对账/任务2_口径基线_v1.12_20261015.md": "<R2 后 sha16>"
+      }
+    }
+  ],
+  "final_files": {
+    "06_外发/05_方案与对账/任务2_口径基线_v1.12_20261015.md": "<末态 sha16>"
+  }
+}

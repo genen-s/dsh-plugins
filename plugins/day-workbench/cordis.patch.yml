@@ -1,0 +1,7 @@
+# Bundle patch for @local/day-workbench — inserts its plugin row.
+# Host half is the package main (index.js); the client half ships via the
+# package's dsh.client metadata.
+- insert:
+    - id: day-workbench
+      name: '@local/day-workbench'
+      config: {}

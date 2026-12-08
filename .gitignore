@@ -1,4 +1,10 @@
 node_modules/
+__pycache__/
+*.pyc
 *.log
 .DS_Store
 *.tgz
+*.bak
+*.bak-*
+*.bak.*
+.bak_*

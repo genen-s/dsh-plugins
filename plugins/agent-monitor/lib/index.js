@@ -20,10 +20,23 @@ export function apply(ctx) {
     return ''
   }
 
+  // Session event-log access across DSH releases: 0.1.6-alpha replaced the
+  // `events` array with snapshotEvents(); capability detection keeps both.
+  function sessionEvents(session) {
+    if (typeof session.snapshotEvents === 'function') {
+      try {
+        const snapshot = session.snapshotEvents()
+        if (Array.isArray(snapshot)) return snapshot
+      } catch {}
+    }
+    return Array.isArray(session.events) ? session.events : []
+  }
+
   function describe(agent, bwdScanCap) {
     const out = {
       ok: true, id: '', name: '', brief: '', model: '', provider: '',
       status: 'idle', kind: '会话', turns: 0, effort: '', maxTokens: 0,
+      subMode: '',
     }
     try {
       out.id = typeof agent.id === 'string' ? agent.id : ''
@@ -35,11 +48,24 @@ export function apply(ctx) {
       if (!s) return out
       const header = s.header || {}
       const title = typeof header.title === 'string' ? header.title : ''
-      const events = Array.isArray(s.events) ? s.events : []
+      const events = sessionEvents(s)
       out.turns = Math.max(0, events.length - (Number(header.seedLength) || 0))
 
       let brief = '', reqModel = '', reqProvider = '', reqEffort = '', reqMax = 0
       let subLabel = '', subMode = '', subModel = ''
+      // Forward scan from seedLength (0 for unseeded): a subagent's first own
+      // descriptor sits there by construction; the capped tail scan can miss it.
+      const seed = Math.max(0, Number(header.seedLength) || 0)
+      if (header.origin === 'subagent') {
+        for (let i = seed; i < events.length; i++) {
+          const ev = events[i]
+          if (!ev || ev.type !== 'subagent/descriptor' || !ev.data) continue
+          subLabel = typeof ev.data.label === 'string' ? ev.data.label : subLabel
+          subMode = typeof ev.data.mode === 'string' ? ev.data.mode : subMode
+          subModel = typeof ev.data.agentModel === 'string' ? ev.data.agentModel : subModel
+          break
+        }
+      }
       const cap = Math.min(events.length, Math.max(0, Number(bwdScanCap) || 0))
       let scanned = 0
       for (let i = events.length - 1; i >= 0 && scanned < cap; i--, scanned++) {
@@ -73,6 +99,7 @@ export function apply(ctx) {
       }
 
       const isSub = !!(subLabel || subMode)
+      out.subMode = subMode
       out.kind = isSub ? '子代理' : '会话'
       out.name = (isSub && subLabel) ? subLabel : title
       out.brief = brief.slice(0, 120)
@@ -103,47 +130,39 @@ export function apply(ctx) {
         const agentsSvc = ctx.get('agents')
         registryOk = !!agentsSvc
         const list = agentsSvc && typeof agentsSvc.list === 'function' ? agentsSvc.list() : []
-        const byId = new Map()
-        for (const a of list) byId.set(String(a.id), a)
 
         const running = list.filter((a) => a.status === 'running')
-        const subSvc = ctx.get('subagents')
 
         for (const a of running) {
           const row = describe(a, 4000)
           row.kind = '会话'
           const kids = []
-          if (subSvc && typeof subSvc.listChildren === 'function') {
-            try {
-              const entries = await subSvc.listChildren(a.id)
-              for (const e of entries) {
-                if (!e || e.kind !== 'child' || e.activity !== 'running') continue
-                const kid = {
-                  ok: true,
-                  id: String(e.id || ''),
-                  name: typeof e.label === 'string' && e.label ? e.label : '',
-                  brief: '', model: '', provider: '',
-                  status: 'running',
-                  kind: e.mode === 'continuable' ? '子代理·可续' : '子代理',
-                  turns: 0, effort: '', maxTokens: 0,
-                }
-                const liveA = byId.get(kid.id)
-                if (liveA) {
-                  const d2 = describe(liveA, 400)
-                  kid.name = kid.name || d2.name
-                  kid.brief = d2.brief
-                  kid.model = d2.model
-                  kid.provider = d2.provider
-                  kid.effort = d2.effort
-                  kid.maxTokens = d2.maxTokens
-                  kid.status = d2.status === 'running' ? 'running' : kid.status
-                  kid.turns = d2.turns
-                }
-                kids.push(kid)
-              }
-            } catch (error) {
-              try { console.error('agent-monitor: listChildren failed', error) } catch {}
-            }
+          // Derive running children from the LIVE agent registry instead of
+          // subagents.listChildren(): the catalog path resolves COLD (dead)
+          // seeded children by fully zstd-decoding their session logs on every
+          // call (no projection-cache fast path for isSeeded sessions), which
+          // saturated the event loop when a long-lived parent kept dead
+          // subagents in its tree. Only running children were ever displayed,
+          // and those are live agents — no persistence read is needed.
+          for (const c of list) {
+            if (c === a || c.status !== 'running') continue
+            const header = (c.session && c.session.header) || {}
+            if (header.origin !== 'subagent') continue
+            if (String(header.parentSession || '') !== String(a.id || '')) continue
+            const d = describe(c, 4000)
+            kids.push({
+              ok: true,
+              id: String(c.id || ''),
+              name: d.name,
+              brief: d.brief,
+              model: d.model,
+              provider: d.provider,
+              status: 'running',
+              kind: d.subMode === 'continuable' ? '子代理·可续' : '子代理',
+              turns: d.turns,
+              effort: d.effort,
+              maxTokens: d.maxTokens,
+            })
           }
           row.children = kids
           rows.push(row)
